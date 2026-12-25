@@ -4,7 +4,6 @@ import { test, expect } from '@playwright/test'
 const OLD_HOST = 'phoenixartsandadvocacy.org'
 const PAGES: string[] = [
   '/',
-  '/83j4/',
   '/a-word-from-our-founder/',
   '/about-us/',
   '/contact/',

@@ -201,22 +201,32 @@ export type SiteConfig = {
 }
 
 export const siteConfig: SiteConfig = {
-  name: 'phoenixartsandadvocacy.org',
-  tagline: 'We bring free creative workshops, mentoring, and social-',
-  mission: 'We bring free creative workshops, mentoring, and social-',
+  name: 'Phoenix Arts and Advocacy',
+  tagline: 'A table for every voice',
+  mission:
+    'We bring free creative workshops, mentoring, and social-emotional learning activities to young people across Broward and Palm Beach counties.',
   // Empty = the footer's Donate / Volunteer links email contactEmail instead.
-  donationUrl: '',
+  donationUrl: 'https://givebutter.com/aMcmHM',
   volunteerUrl: '',
-  description: 'We bring free creative workshops, mentoring, and social-',
-  shortDescription: 'We bring free creative workshops, mentoring, and social-',
+  description:
+    'We bring free creative workshops, mentoring, and social-emotional learning activities to young people across Broward and Palm Beach counties.',
+  shortDescription:
+    'We bring free creative workshops, mentoring, and social-emotional learning activities to young people across Broward and Palm Beach counties.',
   url: 'https://freeforcharity.github.io',
   twitterHandle: '',
   contactEmail: '',
-  keywords: ['phoenixartsandadvocacy.org'],
+  keywords: ['Phoenix Arts and Advocacy'],
   themeColor: '#ffffff',
   vulnerabilityDisclosurePath: '/vulnerability-disclosure-policy',
-  social: [],
-  ein: '',
+  social: [
+    {
+      label: 'Facebook',
+      href: 'https://www.facebook.com/people/Phoenix-Arts-and-Advocacy/61579925320916/',
+    },
+    { label: 'Instagram', href: 'https://www.instagram.com/phoenixartsandadvocacy' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/company/phoenix-arts-and-advocacy/' },
+  ],
+  ein: '33-2364062',
   phone: { display: '', tel: '' },
   addresses: [],
   governingState: '',
@@ -230,17 +240,7 @@ export const siteConfig: SiteConfig = {
   // parentOrg is intentionally unset: this template is for standalone
   // charities by default. Set it only for a genuine "a project of"
   // fiscal-sponsorship relationship.
-  pending: [
-    'email',
-    'phone',
-    'address',
-    'ein',
-    'guidestar',
-    'social',
-    'team',
-    'donationUrl',
-    'volunteerUrl',
-  ],
+  pending: ['email', 'phone', 'address', 'guidestar', 'team', 'volunteerUrl'],
 }
 
 function configuredBasePath(): string {
