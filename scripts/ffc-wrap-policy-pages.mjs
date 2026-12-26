@@ -23,9 +23,9 @@
  *
  *   node scripts/ffc-wrap-policy-pages.mjs [outDir]       (default: out)
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 export const POLICY_ROUTES = [
   'privacy-policy',
@@ -35,9 +35,9 @@ export const POLICY_ROUTES = [
   'vulnerability-disclosure-policy',
   'security-acknowledgements',
   'accessibility-statement',
-];
+]
 
-export const WRAP_MARKER = 'ffc-policy-content';
+export const WRAP_MARKER = 'ffc-policy-content'
 
 /**
  * Find the element that opens at `start` (index of its `<`) and return the
@@ -45,19 +45,19 @@ export const WRAP_MARKER = 'ffc-policy-content';
  * name. -1 when unbalanced.
  */
 function matchingClose(html, start, tag) {
-  const re = new RegExp(`<(/?)${tag}(?=[\\s>/])[^>]*>`, 'gi');
-  re.lastIndex = start;
-  let depth = 0;
-  let m;
+  const re = new RegExp(`<(/?)${tag}(?=[\\s>/])[^>]*>`, 'gi')
+  re.lastIndex = start
+  let depth = 0
+  let m
   while ((m = re.exec(html))) {
     if (m[1]) {
-      depth--;
-      if (depth === 0) return re.lastIndex;
+      depth--
+      if (depth === 0) return re.lastIndex
     } else if (!m[0].endsWith('/>')) {
-      depth++;
+      depth++
     }
   }
-  return -1;
+  return -1
 }
 
 /** Locate the content region of a page: [innerStart, innerEnd] or null. */
@@ -71,18 +71,18 @@ export function contentRegion(html) {
     // Elementor theme-builder sites (Hello / ElementsKit) have no <main>: the page body is the wp-page block.
     /<div\b[^>]*\sdata-elementor-type=["']wp-page["'][^>]*>/i,
     /<article(?=[\s>])[^>]*>/i,
-  ];
+  ]
   for (const re of candidates) {
-    const m = re.exec(html);
-    if (!m) continue;
-    const tag = /^<([a-z0-9]+)/i.exec(m[0])[1].toLowerCase();
-    const end = matchingClose(html, m.index, tag);
-    if (end === -1) continue;
-    const innerStart = m.index + m[0].length;
-    const innerEnd = html.lastIndexOf('</', end - 1);
-    if (innerEnd >= innerStart) return [innerStart, innerEnd];
+    const m = re.exec(html)
+    if (!m) continue
+    const tag = /^<([a-z0-9]+)/i.exec(m[0])[1].toLowerCase()
+    const end = matchingClose(html, m.index, tag)
+    if (end === -1) continue
+    const innerStart = m.index + m[0].length
+    const innerEnd = html.lastIndexOf('</', end - 1)
+    if (innerEnd >= innerStart) return [innerStart, innerEnd]
   }
-  return null;
+  return null
 }
 
 /**
@@ -94,17 +94,17 @@ export function contentRegion(html) {
  * strip and the one cookie notice kept. Null when the page has no FFC strip.
  */
 export function bodyRegion(html) {
-  const s = String(html);
-  const open = /<body\b[^>]*>/i.exec(s);
-  const strip = s.indexOf('<footer id="ffc-standard-footer"');
-  if (!open || strip === -1) return null;
-  const innerStart = open.index + open[0].length;
-  return strip >= innerStart ? [innerStart, strip] : null;
+  const s = String(html)
+  const open = /<body\b[^>]*>/i.exec(s)
+  const strip = s.indexOf('<footer id="ffc-standard-footer"')
+  if (!open || strip === -1) return null
+  const innerStart = open.index + open[0].length
+  return strip >= innerStart ? [innerStart, strip] : null
 }
 
 /** The template page's <main> inner HTML with its styling classes removed. */
 export function policyBody(policyHtml) {
-  const s = String(policyHtml);
+  const s = String(policyHtml)
   // Older FFC-EX repos wrap the policy text in <article> with no <main>, and
   // older template seeds use neither: the page is one padded <div> between
   // <Header /> and <Footer /> (class "pt-[140px] pb-[54px]"; five of the six
@@ -112,17 +112,17 @@ export function policyBody(policyHtml) {
   const r =
     /<main(?=[\s>])[^>]*>/i.exec(s) ||
     /<article(?=[\s>])[^>]*>/i.exec(s) ||
-    /<div\b[^>]*\bclass=["']pt-\[\d+px\] pb-\[\d+px\]["'][^>]*>/i.exec(s);
-  if (!r) return null;
-  const end = matchingClose(s, r.index, /^<([a-z]+)/i.exec(r[0])[1].toLowerCase());
-  if (end === -1) return null;
-  let inner = s.slice(r.index + r[0].length, s.lastIndexOf('</', end - 1));
+    /<div\b[^>]*\bclass=["']pt-\[\d+px\] pb-\[\d+px\]["'][^>]*>/i.exec(s)
+  if (!r) return null
+  const end = matchingClose(s, r.index, /^<([a-z]+)/i.exec(r[0])[1].toLowerCase())
+  if (end === -1) return null
+  let inner = s.slice(r.index + r[0].length, s.lastIndexOf('</', end - 1))
   // Next's RSC payload and any template scripts stay behind.
-  inner = stripUntilStable(inner, /<script\b[\s\S]*?<\/script\b[^>]*>/gi);
+  inner = stripUntilStable(inner, /<script\b[\s\S]*?<\/script\b[^>]*>/gi)
   // Template colours, sizes and fonts live in class/style; the site's own CSS
   // styles bare h1/h2/p/ul/a, which is the point.
-  inner = inner.replace(/\s(class|style)=("[^"]*"|'[^']*')/gi, '');
-  return inner.trim();
+  inner = inner.replace(/\s(class|style)=("[^"]*"|'[^']*')/gi, '')
+  return inner.trim()
 }
 
 /**
@@ -132,24 +132,24 @@ export function policyBody(policyHtml) {
  * on that.
  */
 function stripUntilStable(html, re) {
-  let prev;
-  let cur = html;
+  let prev
+  let cur = html
   do {
-    prev = cur;
-    cur = cur.replace(re, '');
-  } while (cur !== prev);
-  return cur;
+    prev = cur
+    cur = cur.replace(re, '')
+  } while (cur !== prev)
+  return cur
 }
 
 const URL_ATTRS =
-  /(\s(?:src|href|poster|action|data-src|data-bg|data-background|data-lazy-src)=)(["'])([^"']*)\2/gi;
-const SRCSET_ATTRS = /(\s(?:srcset|data-srcset|data-lazy-srcset)=)(["'])([^"']*)\2/gi;
+  /(\s(?:src|href|poster|action|data-src|data-bg|data-background|data-lazy-src)=)(["'])([^"']*)\2/gi
+const SRCSET_ATTRS = /(\s(?:srcset|data-srcset|data-lazy-srcset)=)(["'])([^"']*)\2/gi
 
 /** Prefix a document-relative URL with `up`; leave absolute, root, fragment and scheme URLs. */
 function lift(url, up) {
-  const u = url.trim();
-  if (!u || /^(?:[a-z][a-z0-9+.-]*:|\/|#|\?|\{)/i.test(u)) return url;
-  return up + u;
+  const u = url.trim()
+  if (!u || /^(?:[a-z][a-z0-9+.-]*:|\/|#|\?|\{)/i.test(u)) return url
+  return up + u
 }
 
 /**
@@ -160,8 +160,8 @@ function lift(url, up) {
  * correct under a Pages basePath.
  */
 export function liftRelativeUrls(html, depth) {
-  const up = '../'.repeat(depth);
-  if (!up) return html;
+  const up = '../'.repeat(depth)
+  if (!up) return html
   return String(html)
     .replace(URL_ATTRS, (m, a, q, v) => `${a}${q}${lift(v, up)}${q}`)
     .replace(
@@ -170,15 +170,15 @@ export function liftRelativeUrls(html, depth) {
         `${a}${q}${v
           .split(',')
           .map((c) => c.replace(/^(\s*)(\S+)/, (x, sp, url) => sp + lift(url, up)))
-          .join(',')}${q}`,
+          .join(',')}${q}`
     )
     .replace(
       /(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi,
-      (m, a, css, z) => a + liftCssUrls(css, up) + z,
+      (m, a, css, z) => a + liftCssUrls(css, up) + z
     )
     .replace(/(\sstyle=)(?:"([^"]*)"|'([^']*)')/gi, (m, a, dq, sq) =>
-      dq !== undefined ? `${a}"${liftCssUrls(dq, up)}"` : `${a}'${liftCssUrls(sq, up)}'`,
-    );
+      dq !== undefined ? `${a}"${liftCssUrls(dq, up)}"` : `${a}'${liftCssUrls(sq, up)}'`
+    )
 }
 
 /**
@@ -189,13 +189,13 @@ export function liftRelativeUrls(html, depth) {
 function liftCssUrls(css, up) {
   return css.replace(
     /(?<![\w$.-])(url\(\s*)("|'|&quot;|&#39;|&#x27;)?((?:(?!&quot;|&#39;|&#x27;)[^"')])+?)\2?(\s*\))/gi,
-    (m, a, q = '', v, z) => `${a}${q}${lift(v, up)}${q}${z}`,
-  );
+    (m, a, q = '', v, z) => `${a}${q}${lift(v, up)}${q}${z}`
+  )
 }
 
 function titleOf(html) {
-  const m = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(String(html));
-  return m ? m[1].trim() : null;
+  const m = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(String(html))
+  return m ? m[1].trim() : null
 }
 
 /**
@@ -204,81 +204,105 @@ function titleOf(html) {
  * the original page rather than shipping a broken one.
  */
 export function wrapPolicyPage(shellHtml, policyHtml, route, depthOverride) {
-  const shell = String(shellHtml);
-  const body = policyBody(policyHtml);
+  const shell = String(shellHtml)
+  const body = policyBody(policyHtml)
   // The whole-body fallback is for a shell with no site navigation (a
   // coming-soon screen); on a real page it would replace the header and menu.
   const region =
-    contentRegion(shell) || (/<(?:header|nav)\b/i.test(shell) ? null : bodyRegion(shell));
-  const depth = depthOverride ?? (route ? String(route).split('/').filter(Boolean).length : 0);
-  if (!body || !region) return null;
+    contentRegion(shell) || (/<(?:header|nav)\b/i.test(shell) ? null : bodyRegion(shell))
+  const depth = depthOverride ?? (route ? String(route).split('/').filter(Boolean).length : 0)
+  if (!body || !region) return null
   const block =
     `<div id="${WRAP_MARKER}" style="max-width:860px;margin:40px auto;padding:0 20px;` +
-    `line-height:1.7">${body}</div>`;
+    `line-height:1.7">${body}</div>`
   // Lift only the shell's own URLs; the policy body's links are root-relative.
   let out =
     liftRelativeUrls(shell.slice(0, region[0]), depth) +
     block +
-    liftRelativeUrls(shell.slice(region[1]), depth);
-  const title = titleOf(policyHtml);
-  if (title) out = out.replace(/<title[^>]*>[\s\S]*?<\/title>/i, () => `<title>${title}</title>`);
+    liftRelativeUrls(shell.slice(region[1]), depth)
+  const title = titleOf(policyHtml)
+  if (title) out = out.replace(/<title[^>]*>[\s\S]*?<\/title>/i, () => `<title>${title}</title>`)
   // The shell is the home page: its canonical and description describe `/`.
-  out = out.replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi, '');
-  out = out.replace(/<meta\b[^>]*name=["']description["'][^>]*>/gi, '');
+  out = out.replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi, '')
+  out = out.replace(/<meta\b[^>]*name=["']description["'][^>]*>/gi, '')
   out = out.replace(
     /<meta\b[^>]*(?:property|name)=["'](?:og|twitter):(?:url|title|description)["'][^>]*>/gi,
-    '',
-  );
+    ''
+  )
   out = stripUntilStable(
     out,
-    /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script\b[^>]*>/gi,
-  );
+    /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script\b[^>]*>/gi
+  )
   if (route) {
     out = out.replace(
       /<\/title>/i,
-      () => `</title><link rel="canonical" href="/${route}${depthOverride === 0 ? '' : '/'}">`,
-    );
+      () => `</title><link rel="canonical" href="/${route}${depthOverride === 0 ? '' : '/'}">`
+    )
   }
-  return out;
+  return out
 }
 
 /** A page Next.js rendered (it loads /_next/ chunks), not a cloned WordPress page. */
 export function isNextBuilt(html) {
-  return /<script\b[^>]*\ssrc=["'][^"']*\/_next\/static\//i.test(String(html));
+  return /<script\b[^>]*\ssrc=["'][^"']*\/_next\/static\//i.test(String(html))
 }
 
 /** Re-wrap every policy page present in outDir. Returns the routes changed. */
 export function wrapPolicyPages(outDir) {
-  const shellPath = join(outDir, 'index.html');
-  if (!existsSync(shellPath)) return [];
-  const shell = readFileSync(shellPath, 'utf8');
-  const done = [];
+  const shellPath = join(outDir, 'index.html')
+  if (!existsSync(shellPath)) return []
+  const shell = readFileSync(shellPath, 'utf8')
+  const done = []
   for (const route of POLICY_ROUTES) {
     // trailingSlash: true exports route/index.html; the default exports
     // route.html beside index.html (falloutshelterecovillage.org), one level up.
     const found = [
       [join(outDir, route, 'index.html'), undefined],
       [join(outDir, `${route}.html`), 0],
-    ].filter(([p]) => existsSync(p));
+    ].filter(([p]) => existsSync(p))
     for (const [p, depth] of found) {
-      const page = readFileSync(p, 'utf8');
-      if (page.includes(`id="${WRAP_MARKER}"`)) continue;
+      const page = readFileSync(p, 'utf8')
+      if (page.includes(`id="${WRAP_MARKER}"`)) continue
       // Only the template's own (Next-built) policy pages. A policy page the
       // cloned site had itself is already in its design (instituteofforgiveness.org).
-      if (!isNextBuilt(page)) continue;
-      const wrapped = wrapPolicyPage(shell, page, route, depth);
-      if (!wrapped) continue;
-      writeFileSync(p, wrapped);
-      if (!done.includes(route)) done.push(route);
+      if (!isNextBuilt(page)) continue
+      const wrapped = wrapPolicyPage(shell, page, route, depth)
+      if (!wrapped) continue
+      writeFileSync(p, wrapped)
+      if (!done.includes(route)) done.push(route)
     }
   }
-  return done;
+  return done
+}
+
+/**
+ * The "not found" page in the site's own design too. GitHub Pages serves
+ * 404.html at whatever address was asked for, so its relative links need a
+ * fixed <base> instead of a count of folders.
+ */
+export function wrapNotFoundPage(outDir, basePath = process.env.NEXT_PUBLIC_BASE_PATH || '') {
+  const shellPath = join(outDir, 'index.html')
+  const notFoundPath = join(outDir, '404.html')
+  if (!existsSync(shellPath) || !existsSync(notFoundPath)) return false
+  const page = readFileSync(notFoundPath, 'utf8')
+  if (page.includes(`id="${WRAP_MARKER}"`) || !isNextBuilt(page)) return false
+  const wrapped = wrapPolicyPage(readFileSync(shellPath, 'utf8'), page, '', 0)
+  if (!wrapped) return false
+  const head = `<base href="${basePath}/"><meta name="robots" content="noindex">`
+  writeFileSync(
+    notFoundPath,
+    wrapped
+      .replace(/<meta\b[^>]*name=["']robots["'][^>]*>/gi, '')
+      .replace(/<head\b[^>]*>/i, (m) => m + head)
+  )
+  return true
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const outDir = resolve(process.argv[2] || 'out');
-  const done = wrapPolicyPages(outDir);
+  const outDir = resolve(process.argv[2] || 'out')
+  const done = wrapPolicyPages(outDir)
   console.log(
-    `[ffc-wrap-policy-pages] ${done.length ? done.join(', ') : 'no policy pages'} wrapped in the site's own design`,
-  );
+    `[ffc-wrap-policy-pages] ${done.length ? done.join(', ') : 'no policy pages'} wrapped in the site's own design`
+  )
+  if (wrapNotFoundPage(outDir)) console.log('[ffc-wrap-policy-pages] 404.html wrapped too')
 }
