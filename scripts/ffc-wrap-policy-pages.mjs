@@ -212,7 +212,12 @@ export function wrapPolicyPage(shellHtml, policyHtml, route, depthOverride) {
     contentRegion(shell) || (/<(?:header|nav)\b/i.test(shell) ? null : bodyRegion(shell))
   const depth = depthOverride ?? (route ? String(route).split('/').filter(Boolean).length : 0)
   if (!body || !region) return null
+  // policyBody() drops the template's classes, and with them a table's spacing.
+  const tableCss =
+    `<style>#${WRAP_MARKER} table{display:block;overflow-x:auto;border-collapse:collapse;margin:0 0 16px}` +
+    `#${WRAP_MARKER} th,#${WRAP_MARKER} td{border:1px solid #ddd;padding:8px 10px;text-align:left;vertical-align:top}</style>`
   const block =
+    (/<table\b/i.test(body) ? tableCss : '') +
     `<div id="${WRAP_MARKER}" style="max-width:860px;margin:40px auto;padding:0 20px;` +
     `line-height:1.7">${body}</div>`
   // Lift only the shell's own URLs; the policy body's links are root-relative.
