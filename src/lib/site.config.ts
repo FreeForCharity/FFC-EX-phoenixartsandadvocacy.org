@@ -212,7 +212,7 @@ export const siteConfig: SiteConfig = {
     'We bring free creative workshops, mentoring, and social-emotional learning activities to young people across Broward and Palm Beach counties.',
   shortDescription:
     'We bring free creative workshops, mentoring, and social-emotional learning activities to young people across Broward and Palm Beach counties.',
-  url: 'https://freeforcharity.github.io',
+  url: 'https://phoenixartsandadvocacy.org',
   twitterHandle: '',
   contactEmail: '',
   keywords: ['Phoenix Arts and Advocacy'],
