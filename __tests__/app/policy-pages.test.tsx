@@ -1,6 +1,6 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
-import { PENDING_TEXT, isPending, siteConfig } from '../../src/lib/site.config'
+import { isPending, siteConfig, sitePath } from '../../src/lib/site.config'
 
 // Import page components and their metadata exports
 import DonationPolicyPage, { metadata as donationMeta } from '../../src/app/donation-policy/page'
@@ -197,10 +197,12 @@ describe('Policy page rendering', () => {
 
   it('Donation Policy has a contact email link', () => {
     const { container } = render(<DonationPolicyPage />)
-    // A pending email is empty: the placeholder shows, and no empty mailto: link.
+    // A pending email is empty: the contact page is linked, and no empty mailto: link.
     // The email appears twice: in the Refunds section and in Contact Us.
     if (isPending('email')) {
-      for (const note of screen.getAllByText(PENDING_TEXT)) expect(note.closest('a')).toBeNull()
+      for (const link of screen.getAllByRole('link', { name: 'our contact page' })) {
+        expect(link).toHaveAttribute('href', sitePath('/contact/'))
+      }
       expect(container.querySelector('a[href^="mailto:"]')).toBeNull()
       return
     }

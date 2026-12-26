@@ -23,7 +23,7 @@
  *
  *   node scripts/ffc-wrap-policy-pages.mjs [outDir]       (default: out)
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -233,11 +233,17 @@ export function wrapPolicyPage(shellHtml, policyHtml, route, depthOverride) {
     out,
     /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script\b[^>]*>/gi
   )
+  // The home page's forwarding of old /?page_id=N addresses is for `/` only.
+  out = out.replace(/<script id="ffc-old-addresses">[\s\S]*?<\/script\b[^>]*>/gi, '')
+  // The shell's menu marks Home as the current page; this isn't Home.
+  out = out
+    .replace(/\saria-current=["']page["']/gi, '')
+    .replace(/\b(?:current-menu-item|current_page_item)\b ?/g, '')
   if (route) {
-    out = out.replace(
-      /<\/title>/i,
-      () => `</title><link rel="canonical" href="/${route}${depthOverride === 0 ? '' : '/'}">`
-    )
+    // The page's own absolute canonical (Next writes it from siteConfig.url).
+    const own = /<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i.exec(policyHtml)
+    const href = own ? own[1] : `/${route}${depthOverride === 0 ? '' : '/'}`
+    out = out.replace(/<\/title>/i, () => `</title><link rel="canonical" href="${href}">`)
   }
   return out
 }
@@ -275,6 +281,36 @@ export function wrapPolicyPages(outDir) {
   return done
 }
 
+/** Every page of the site as 'about-us', 'category/uncategorized', ... */
+export function sitePages(outDir, prefix = '') {
+  const found = []
+  for (const entry of readdirSync(join(outDir, prefix), { withFileTypes: true })) {
+    if (!entry.isDirectory() || /^[._]|^404$/.test(entry.name)) continue
+    const route = prefix ? `${prefix}/${entry.name}` : entry.name
+    if (existsSync(join(outDir, route, 'index.html'))) found.push(route)
+    found.push(...sitePages(outDir, route))
+  }
+  return found
+}
+
+/**
+ * WordPress forwarded near misses and GitHub Pages doesn't: /home/, /index.php,
+ * an address in capitals, or one cut short (/about for /about-us/). The "not
+ * found" page forwards those, and only to a page that exists.
+ */
+export function nearMissScript(pages, basePath = '') {
+  const data = JSON.stringify([...pages].sort()).replace(/</g, '\\u003c')
+  return (
+    `<script>(function(){var b=${JSON.stringify(basePath)},p=${data},u=location.pathname;` +
+    `if(b&&u.indexOf(b)===0)u=u.slice(b.length);` +
+    `u=u.toLowerCase().replace(/\\/index\\.(php|html)/,'').replace(/^\\/+|\\/+$/g,'');` +
+    `var t;if(u===''||u==='home')t='';else if(p.indexOf(u)>-1)t=u+'/';` +
+    `else if(u.length>3){var m=p.filter(function(x){return x.indexOf(u)===0});` +
+    `if(m.length===1)t=m[0]+'/';}` +
+    `if(t!==undefined)location.replace(b+'/'+t);})();</script>`
+  )
+}
+
 /**
  * The "not found" page in the site's own design too. GitHub Pages serves
  * 404.html at whatever address was asked for, so its relative links need a
@@ -288,7 +324,9 @@ export function wrapNotFoundPage(outDir, basePath = process.env.NEXT_PUBLIC_BASE
   if (page.includes(`id="${WRAP_MARKER}"`) || !isNextBuilt(page)) return false
   const wrapped = wrapPolicyPage(readFileSync(shellPath, 'utf8'), page, '', 0)
   if (!wrapped) return false
-  const head = `<base href="${basePath}/"><meta name="robots" content="noindex">`
+  const head =
+    `<base href="${basePath}/"><meta name="robots" content="noindex">` +
+    nearMissScript(sitePages(outDir), basePath)
   writeFileSync(
     notFoundPath,
     wrapped

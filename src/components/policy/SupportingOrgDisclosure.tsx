@@ -1,6 +1,5 @@
 import React from 'react'
 import { siteConfig } from '@/lib/site.config'
-import { GTM_ID } from '@/lib/analytics.config'
 
 /**
  * How this website is provided, and what that means for a visitor's data.
@@ -13,9 +12,8 @@ import { GTM_ID } from '@/lib/analytics.config'
  * scopes the commitments the rest of the policy makes.
  *
  * Config-driven so it stays correct on every fork: the charity's name and the
- * supporting organization both come from `src/lib/site.config.ts`, and the
- * analytics paragraph reflects whether a container is actually configured
- * rather than asserting a fixed answer.
+ * supporting organization both come from `src/lib/site.config.ts`.
+ * Analytics is covered in the privacy policy's own section 3.
  */
 export default function SupportingOrgDisclosure() {
   const supporter = siteConfig.supportedBy.name
@@ -27,8 +25,6 @@ export default function SupportingOrgDisclosure() {
   // responsibility to explain. Render nothing rather than a self-referential
   // paragraph — which is exactly what this template itself renders.
   if (siteConfig.name === supporter) return null
-
-  const analyticsEnabled = GTM_ID.trim() !== ''
 
   const p = 'text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]'
   const li = 'text-[14px] text-[#666] leading-[24px] font-[500]'
@@ -65,8 +61,8 @@ export default function SupportingOrgDisclosure() {
         </li>
         <li className={li}>
           Answering you about your personal data. Requests described in this policy come to{' '}
-          {siteConfig.name} at the address in the Contact section — not to {supporter}. If a request
-          reaches {supporter} first, they pass it to us.
+          {siteConfig.name} through the Contact section — not to {supporter}. If a request reaches{' '}
+          {supporter} first, they pass it to us.
         </li>
       </ul>
 
@@ -75,29 +71,14 @@ export default function SupportingOrgDisclosure() {
       </p>
       <ul className="list-disc pl-[20px] space-y-[6px] pb-[10px]">
         <li className={li}>
-          <strong>Hosting and delivery.</strong> The site&apos;s files are served by third-party
-          hosting and content-delivery infrastructure arranged by {supporter}. Like any web server,
-          those providers record the requests they serve — typically IP address, timestamp, the page
-          requested, and browser user-agent — as part of operating and securing the service.
+          <strong>Hosting and delivery.</strong> The site&apos;s files are served by GitHub Pages,
+          arranged by {supporter}. Like any web server, it records the requests it serves, typically
+          the IP address, the time, the page requested and the kind of browser, to run and secure
+          the service.
         </li>
         <li className={li}>
-          <strong>Domain and network security.</strong> DNS and the protective proxy in front of the
-          site are managed by {supporter}, which includes filtering abusive traffic.
-        </li>
-        <li className={li}>
-          {analyticsEnabled ? (
-            <>
-              <strong>Analytics.</strong> Aggregate website analytics are collected through a tag
-              manager provisioned for this site, and only after you consent — see our Cookie Policy.
-              Declining leaves the tags unloaded.
-            </>
-          ) : (
-            <>
-              <strong>Analytics.</strong> No analytics or advertising tag is currently configured
-              for this site, so none is loaded. If that changes, it will be consent-gated as
-              described in our Cookie Policy, and this policy will be updated first.
-            </>
-          )}
+          <strong>Domain name.</strong> {supporter} looks after the registration of the site&apos;s
+          domain name.
         </li>
       </ul>
 
@@ -106,9 +87,9 @@ export default function SupportingOrgDisclosure() {
       </p>
       <ul className="list-disc pl-[20px] space-y-[6px] pb-[10px]">
         <li className={li}>
-          Server and security logs held by the hosting, DNS and CDN providers are kept under those
-          providers&apos; own retention schedules. {siteConfig.name} does not receive them as
-          identifiable records and cannot delete an individual entry from them on request.
+          Server and security logs held by the hosting provider are kept under its own retention
+          schedule. {siteConfig.name} does not receive them as identifiable records and cannot
+          delete an individual entry from them on request.
         </li>
         <li className={li}>
           Where we cannot act on a request ourselves, we will tell you so plainly, explain who holds
@@ -122,9 +103,8 @@ export default function SupportingOrgDisclosure() {
       </ul>
 
       <p className={p}>
-        {supporter}&apos;s own policies govern its separate services, including the supporter and
-        volunteer accounts on its hub. Those are linked in the footer of this site and are distinct
-        from this policy, which covers {siteConfig.name} and this website only.
+        {supporter}&apos;s own policies govern its separate services. They are distinct from this
+        policy, which covers {siteConfig.name} and this website only.
       </p>
     </div>
   )
