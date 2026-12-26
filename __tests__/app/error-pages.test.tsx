@@ -6,7 +6,7 @@ import { render, screen, fireEvent } from '@testing-library/react'
 
 import NotFound, { metadata as notFoundMeta } from '../../src/app/not-found'
 import ErrorBoundaryPage from '../../src/app/error'
-import { PENDING_TEXT, isPending, siteConfig } from '../../src/lib/site.config'
+import { isPending, siteConfig, sitePath } from '../../src/lib/site.config'
 
 const root = process.cwd()
 
@@ -75,9 +75,12 @@ describe('not-found page (app/not-found.tsx)', () => {
   it('exposes the configured contact email as a mailto link', () => {
     const { container } = render(<NotFound />)
 
-    // A pending email is empty: the placeholder shows, and no empty mailto: link.
+    // A pending email is empty: the contact page is linked, and no empty mailto: link.
     if (isPending('email')) {
-      expect(screen.getByText(PENDING_TEXT).closest('a')).toBeNull()
+      expect(screen.getByRole('link', { name: 'our contact page' })).toHaveAttribute(
+        'href',
+        sitePath('/contact/')
+      )
       expect(container.querySelector('a[href^="mailto:"]')).toBeNull()
       return
     }

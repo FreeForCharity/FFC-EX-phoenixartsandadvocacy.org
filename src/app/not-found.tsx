@@ -73,7 +73,7 @@ export default function NotFound() {
               >
                 Vulnerability Disclosure Policy
               </Link>{' '}
-              contact route, or email{' '}
+              contact route, or through{' '}
               <ContactEmail className="text-[#005BB7] font-[700] underline decoration-dotted hover:decoration-solid transition-all" />
               .
             </p>

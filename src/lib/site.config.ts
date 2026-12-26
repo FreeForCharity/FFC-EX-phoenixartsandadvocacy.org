@@ -230,7 +230,7 @@ export const siteConfig: SiteConfig = {
   phone: { display: '', tel: '' },
   addresses: [],
   governingState: '',
-  taxStatusLabel: '',
+  taxStatusLabel: 'a US 501c3 Non Profit',
   guidestar: { sealUrl: '', profileUrl: '', directProfileUrl: '' },
   supportedBy: {
     name: 'Free For Charity',

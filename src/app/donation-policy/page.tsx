@@ -99,7 +99,7 @@ export default function DonationPolicy() {
           <h2 className={h2}>Refunds</h2>
           <p>
             Donations are generally non-refundable. Refund requests, for example for a donation made
-            in error, may be granted at the discretion of {name}; contact us at{' '}
+            in error, may be granted at the discretion of {name}; contact us through{' '}
             <ContactEmail className="text-primary underline" />. An approved refund is returned to
             the original payment method, and any receipt issued for the refunded amount no longer
             applies.
